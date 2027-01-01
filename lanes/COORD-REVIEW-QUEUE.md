@@ -43802,3 +43802,4 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 03:03 PST trend: epyc10 scratch2 2425 MB (floor 50 GB), epyc14 scratch2 39260 MB (floor 150 GB). ALARM epyc10 below 35 GB; ALARM epyc14 below 90 GB;
 - 2027-01-01 03:04 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 11:04Z: MemAvailable 538 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
 2027-01-01 03:04:40 KV-HUBHG ALERT hub scratch2 free 6 GB < 45 (EXTRACTED): standing rule triggers v1p6 close 91ce453d9017 stop; lane must act
+- 2027-01-01 03:05 PST HOST-REPORT 2027-01-01 03:05 | tolera L4.21/112 units0 free6G | loved- L5.19/96 units5 free18G | outgoi L2.57/96 units16 free8G | renewe L2.33/96 units4 free6G | civil- L12.49/96 units7 free2G | mighty L1.49/96 units1 free37G | exact- L3.60/96 units24 free39G | helped L3.68/112 units6 free21G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
