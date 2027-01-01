@@ -44482,3 +44482,4 @@ intel3: ok
 - 2027-01-01 06:58 PST URGENT workstation / (md0p1) below 8 GB free: 3 GB at 14:58Z
 - 2027-01-01 06:58 PST DIED [DIE-S81-B] ot-run otrun-tolerant-swine-834823 on tolerant-swine: rc=78 after 3 s, ended 06:58:50, log none, cmd: --mem 200 --threads 8 --disk 12 --die --hosts epyc9,epyc10,epyc8 --no-spill --max-wait 28800 --dir /srv/opentallas-scratch2/claude/DIE-S81/h | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (0 of 150 GB scratch free), epyc8 DRAINING (4 of 90 
 - 2027-01-01 07:00 PST FLEET epyc14 scratch2 free 39 GB (< 150): fleet floor alarm
+- 2027-01-01 07:00 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 17442 min, rt/current 74f07946627d: RuntimeError: /srv/opentallas-scratch2/claude/rt: 4 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
