@@ -12804,3 +12804,4 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   intel2 | 569 / 1007 | 4 | 10.77 / 112 | ? / ? | -
 - 2027-01-01 06:15 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 9968 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
 - 2027-01-01 07:00 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 17442 min, rt/current 74f07946627d: RuntimeError: /srv/opentallas-scratch2/claude/rt: 4 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
+- 2027-01-01 07:05 PST HOST-REPORT 2027-01-01 07:05 | tolera L3.70/112 units0 free4G | loved- L2.96/96 units4 free18G | outgoi L4.05/96 units16 free5G | renewe L1.93/96 units4 free6G | civil- L6.87/96 units3 free1G | mighty L1.63/96 units1 free37G | exact- L8.23/96 units24 free39G | helped L12.11/112 units8 free182G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok

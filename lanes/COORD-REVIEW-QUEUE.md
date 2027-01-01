@@ -44489,3 +44489,5 @@ intel3: ok
 - OPS-LANE 07:02 PST trend: intel3 scratch2 186689 MB.
 - 2027-01-01 07:02 PST [PLACE-S81-LEAF watch] LIVE
 - 2027-01-01 07:03 PST URGENT workstation / (md0p1) below 8 GB free: 3 GB at 15:03Z
+2027-01-01 07:04:40 KV-HUBHG ALERT hub scratch2 free 4 GB < 45 (EXTRACTED): standing rule triggers v1p6 close 91ce453d9017 stop; lane must act
+- 2027-01-01 07:05 PST HOST-REPORT 2027-01-01 07:05 | tolera L3.70/112 units0 free4G | loved- L2.96/96 units4 free18G | outgoi L4.05/96 units16 free5G | renewe L1.93/96 units4 free6G | civil- L6.87/96 units3 free1G | mighty L1.63/96 units1 free37G | exact- L8.23/96 units24 free39G | helped L12.11/112 units8 free182G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
