@@ -44255,3 +44255,5 @@ intel3: ot-disk-autoprune.service
 - 2027-01-01 05:17 PST [PLACE-S81-LEAF watch] LIVE
 - 2027-01-01 05:17 PST ALERT [VIEW-CANARY -> COORD, S81-LANE] 8 counted child view(s) have no live copy at any staged path (kits that bind them fail INFRA-VIEW-MISSING): s81/dsdv_eng_rr_e, s81/dsdv_gunit_l1c, s81/dsdv_gunit_l2, s81/dsdv_gunit_l4, s81/dsdv_gunit_l5, s81/dsfd_coll_lane_e_safe8_ntf, s81/dsfd_coll_lane_w_safe8_ntf, s81/dsfd_node_NNfd
 - 2027-01-01 05:20 PST FLEET epyc14 scratch2 free 39 GB (< 150): fleet floor alarm
+- OPS-LANE 05:20 PST trend: epyc10 scratch2 1 MB (floor 50 GB), epyc14 scratch2 39260 MB (floor 150 GB). ALARM epyc10 below 35 GB; ALARM epyc14 below 90 GB;
+- 2027-01-01 05:21 PST FLEET load table: 2027-01-01T13:21:24Z | intel2 6.18/112 599GB MemAvailable, disk 100% used | epyc7 3.96/96 921GB MemAvailable, disk 100% used | epyc8 2.91/96 746GB MemAvailable, disk 100% used | epyc9 1.51/96 336GB MemAvailable, disk 100% used | epyc10 6.31/96 848GB MemAvailable, disk 100% used | epyc13 4.55/96 844GB MemAvailable, disk 100% used | epyc14 3.39/96 327GB MemAvailable, disk 100% used | intel3 4.07/112 795GB MemAvailable, disk 100% used
