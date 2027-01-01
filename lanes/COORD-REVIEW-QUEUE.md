@@ -44836,3 +44836,4 @@ intel3: ok
 - OPS-LANE 09:38 PST trend: intel3 scratch2 178637 MB.
 - 2027-01-01 09:38 PST URGENT workstation / (md0p1) below 8 GB free: 6 GB at 17:38Z
 - 2027-01-01 09:39 PST DIED [KV-UNR-HG] ot-run otrun-mighty-parakeet-1296500 on mighty-parakeet: rc=78 after 3 s, ended 17:39:17 env=wave+10, log /srv/opentallas-scratch3/claude/KV-UNR-HG/stntrial/log/trial.place.run.log, cmd: --strict-host --no-spill --disk 20 --mem 40 --threads 8 --dir /srv/opentallas-scratch3/claude/KV-UNR-HG/stntrial/kit/kv3_hg_v1__r889141819_c | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc13 DRAINING (0 of 150 GB scratch free); a draining host takes no
+- 2027-01-01 09:40 PST FLEET hourly rt/current promotion: 74f07946627d -> 02e89be0c3c1 (rc 1); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
