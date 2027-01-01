@@ -43039,3 +43039,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-31 22:45 PST FLEET load table: 2027-01-01T06:45:48Z | intel2 4.98/112 599GB MemAvailable, disk 100% used | epyc7 5.00/96 902GB MemAvailable, disk 100% used | epyc8 1.51/96 746GB MemAvailable, disk 100% used | epyc9 1.47/96 337GB MemAvailable, disk 100% used | epyc10 34.59/96 252GB MemAvailable, disk 100% used | epyc13 1.70/96 845GB MemAvailable, disk 100% used | epyc14 3.14/96 327GB MemAvailable, disk 100% used | intel3 4.71/112 820GB MemAvailable, disk 100% used
 - 2026-12-31 22:45 PST URGENT workstation / (md0p1) below 8 GB free: 5 GB at 06:45Z
 - 2026-12-31 22:46 PST FLEET ALERT epyc8 scratch2 free 9 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
+- 2026-12-31 22:47 PST [PLACE-S81-LEAF watch] LIVE
