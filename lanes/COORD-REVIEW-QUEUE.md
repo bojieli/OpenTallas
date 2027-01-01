@@ -45046,3 +45046,5 @@ intel3: ok
   | epyc13 | refused | - | - | epyc13 REFUSED (scratch disk /srv/opentallas-scratch has 36 GB free < floor 50 GB  |
   | epyc14 | refused | - | - | epyc14 REFUSED (scratch disk /srv/opentallas-scratch has 38 GB free < floor 50 GB  |
   | intel3 | 471 GB | 0 | 174 GB free | new folders ok |
+- OPS-LANE 11:14 PST trend: intel3 scratch2 178632 MB.
+- 2027-01-01 11:14 PST DIED [DIE-S81-B] ot-run otrun-tolerant-swine-900919 on tolerant-swine: rc=78 after 2 s, ended 11:14:34, log none, cmd: --mem 200 --threads 8 --disk 12 --die --hosts epyc9,epyc10,epyc8 --no-spill --max-wait 28800 --dir /srv/opentallas-scratch2/claude/DIE-S81/h | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (0 of 150 GB scratch free), epyc8 DRAINING (2 of 90 
