@@ -43450,3 +43450,4 @@ intel3: ot-disk-autoprune.service
   | epyc13 | refused | - | - | epyc13 REFUSED (scratch disk /srv/opentallas-scratch has 36 GB free < floor 50 GB  |
   | epyc14 | refused | - | - | epyc14 REFUSED (scratch disk /srv/opentallas-scratch has 38 GB free < floor 50 GB  |
   | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 24 GB free < floor 50 GB  |
+- 2027-01-01 01:05 PST HOST-REPORT 2027-01-01 01:05 | tolera L4.25/112 units0 free8G | loved- L4.09/96 units5 free18G | outgoi L3.46/96 units16 free9G | renewe L2.55/96 units4 free6G | civil- L41.49/96 units11 free13G | mighty L1.62/96 units1 free37G | exact- L3.21/96 units24 free39G | helped L3.30/112 units6 free25G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
