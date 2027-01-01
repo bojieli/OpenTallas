@@ -44618,3 +44618,4 @@ intel3: ok
 - 2027-01-01 08:01 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 17502 min, rt/current 74f07946627d: RuntimeError: /srv/opentallas-scratch2/claude/rt: 4 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
 - 2027-01-01 08:01 PST DIED [HOLD-LEAF] ot-run otrun-mighty-parakeet-368089 on mighty-parakeet: rc=78 after 7 s, ended 16:01:37, log /srv/opentallas-scratch2/claude/HOLD-LEAF/setupreg-gate/otrun.log, cmd: --hosts epyc7,epyc13,epyc10 --mem 24 --threads 8 --disk 8 --dir /srv/opentallas-scratch2/claude/HOLD-LEAF/setupreg-gate -- bash /srv/opental | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (0 of 150 GB scratch free), epyc13 DRAINING (36 of 1
 - 08:01 DIE-QC epyc14 scratch2 free 39 GB, falling 0 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
+- 2027-01-01 08:02 PST URGENT workstation / (md0p1) below 8 GB free: 2 GB at 16:02Z
