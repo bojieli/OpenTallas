@@ -10566,3 +10566,4 @@
   ALL worst/L P50 0.58 P90 1.33 P95 1.58 P99 2.77 n 71
   
   after the 12-23 ramp changes vs before: lowest sar MemAvailable (10-min samples) and share of samples under 100 / 80 GB, last 24 h
+- 2027-01-01 06:04 PST URGENT workstation / (md0p1) below 8 GB free: 7 GB at 14:04Z
