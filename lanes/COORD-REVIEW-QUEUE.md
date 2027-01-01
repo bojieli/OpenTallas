@@ -43959,3 +43959,5 @@ intel3: ot-disk-autoprune.service
 2027-01-01 03:44:40 KV-HUBHG ALERT hub scratch2 free 6 GB < 45 (EXTRACTED): standing rule triggers v1p6 close 91ce453d9017 stop; lane must act
 - 2027-01-01 03:45 PST FLEET-FIX [WS-DISK -> COORD] ALARM workstation / has 2 GB free (step 5 GB: at 0 every lane stops) at 2027-01-01T11:45:01Z. Grew most since the last run: /tmp/release-tree-plan.1795205.btbnfdp3 +4159MB; . Largest session dirs: /tmp/claude-1000/s/119614727096=348658MB /tmp/claude-1000/-home-ubuntu-OpenTallas/c228d9e1-f423-4eaf-829b-3bad2a9c2331=7710MB /tmp/claude-1000/hr_work/pr2=1290MB /tmp/claude-1000/-home-ubuntu-OpenTallas/d760537e-9f03-4aed-98b1-a656a1295468=1093MB /tmp/claude-1000/phyb/xfer=562MB 
 - 2027-01-01 03:45 PST URGENT workstation / (md0p1) below 8 GB free: 3 GB at 11:45Z
+- OPS-LANE 03:46 PST trend: intel3 scratch2 21475 MB.
+- 2027-01-01 03:47 PST [PLACE-S81-LEAF watch] LIVE
