@@ -44479,3 +44479,4 @@ intel3: ok
 - 2027-01-01 06:55 PST FLEET coord-tree watch (reset/checkout/stash/ref event on the hub ~/coord worktree): 1 new line(s) in /home/ubuntu/.local/state/coord-ref-updates.log: 2027-01-01 06:05:32 post-checkout flag=0 prev=9f704af32ffa new=9f704af32ffa user=ubuntu cwd=/home/ubuntu/coord cmd:[4152051 git checkout -q -- RELEASE_TREE.md ] parent:[/bin/bash /srv/opentallas-scratch2/claude/rt/current/tools/autopilot/hub_git_sync.sh coord ]
 - OPS-LANE 06:56 PST trend: epyc10 scratch2 1 MB (floor 50 GB), epyc14 scratch2 39260 MB (floor 150 GB). ALARM epyc10 below 35 GB; ALARM epyc14 below 90 GB;
 - OPS-LANE 06:57 PST trend: intel3 scratch2 186689 MB.
+- 2027-01-01 06:58 PST URGENT workstation / (md0p1) below 8 GB free: 3 GB at 14:58Z
